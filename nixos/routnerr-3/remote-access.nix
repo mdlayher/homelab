@@ -46,6 +46,15 @@ let
 
   # The LG TVs running Glasshouse, and the port it listens on.
   lgtv = import ../../lgtv/hosts.nix;
+
+  # The UDP ports the development container opens for mosh-server, read
+  # from its own firewall on the server role holder that runs it.
+  moshPorts = lib.concatMap (r: lib.range r.from r.to) (
+    lib.concatMap (
+      server:
+      inputs.self.nixosConfigurations.${server}.config.containers.linuxdev.config.networking.firewall.allowedUDPPortRanges
+    ) inventory.roles.server
+  );
 in
 {
   options.homelab.remoteAccess = {
@@ -155,7 +164,14 @@ in
         ++ map (tv: {
           target = tv;
           port = lgtv.port;
-        }) lgtv.hosts;
+        }) lgtv.hosts
+        # mosh sessions on the development container, at the UDP ports its
+        # own firewall opens for them; SSH above starts each one.
+        ++ map (port: {
+          target = "linuxdev";
+          protocol = "udp";
+          inherit port;
+        }) moshPorts;
       };
     };
 

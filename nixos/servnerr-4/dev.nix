@@ -1139,6 +1139,17 @@ in
             # connections open to the container's tailnet address.
             services.tailscale.extraSetFlags = [ "--ssh=false" ];
 
+            # mosh-server's sessions, each on the lowest free port of its
+            # default range. ts0 is trusted, so this opens them on dev0,
+            # which the router's remote access tunnel reaches
+            # (routnerr-3/remote-access.nix admits the same range).
+            networking.firewall.allowedUDPPortRanges = [
+              {
+                from = 60001;
+                to = 60010;
+              }
+            ];
+
             # Tailscale SSH claims 22 on the tailnet address only, and its
             # identity-based auth never checks a key. Moshi's phone client
             # carries its own key, so sshd keeps a second port for it to
