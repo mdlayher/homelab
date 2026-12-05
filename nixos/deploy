@@ -157,7 +157,7 @@ deploy() {
     nix build "$drv^*" --no-link
   fi
 
-  nix copy --to "ssh://$user@$addr" "$drv"
+  nix copy --to "ssh-ng://$user@$addr" "$drv"
   path="$(ssh "${sshopts[@]}" "$user@$addr" \
     nix --extra-experimental-features nix-command build "$drv^*" --no-link --print-out-paths)"
 
